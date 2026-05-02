@@ -246,35 +246,12 @@ def docker_stop(name):
                   shell=True, capture_output=True, timeout=15)
 
 # ━━━ Daemon management ━━━
+# No daemons ship by default. Containers ending in "-mcp" are auto-registered
+# at watch time; bespoke recipes go in ~/.config/mcp-ctl/daemons.json.
 def load_daemons():
     d = lj(DAEMONS_PATH)
     if not d:
-        d = {
-            "metasploit": {
-                "start": "docker run -d --name msfrpcd --restart unless-stopped -p 55553:55553 metasploitframework/metasploit-framework ./msfrpcd -P password -S -a 0.0.0.0",
-                "stop": "docker stop msfrpcd 2>/dev/null; docker rm msfrpcd 2>/dev/null",
-                "check": "docker ps -q -f name=^msfrpcd$",
-                "mcps": ["metasploit-mcp"], "desc": "Metasploit RPC"
-            },
-            "ghidra": {
-                "start": "docker run -d --name ghidra-server --restart unless-stopped -p 18489:18489 ghidra-mcp:latest",
-                "stop": "docker stop ghidra-server 2>/dev/null; docker rm ghidra-server 2>/dev/null",
-                "check": "docker ps -q -f name=^ghidra",
-                "mcps": ["ghidra-mcp","ghidra-mcp-lauriewired","ghidra-mcp-http"], "desc": "Ghidra"
-            },
-            "bloodhound": {
-                "start": "docker run -d --name bloodhound --restart unless-stopped -p 8080:8080 specterops/bloodhound:latest",
-                "stop": "docker stop bloodhound 2>/dev/null; docker rm bloodhound 2>/dev/null",
-                "check": "docker ps -q -f name=^bloodhound$",
-                "mcps": ["bloodhound-mcp"], "desc": "BloodHound CE"
-            },
-            "mobsf": {
-                "start": "docker run -d --name mobsf --restart unless-stopped -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest",
-                "stop": "docker stop mobsf 2>/dev/null; docker rm mobsf 2>/dev/null",
-                "check": "docker ps -q -f name=^mobsf$",
-                "mcps": ["android-re-mcp"], "desc": "MobSF"
-            },
-        }
+        d = {}
         sj(DAEMONS_PATH, d)
     return d
 
@@ -433,26 +410,15 @@ def idle_reap(quiet=False):
     return reaped
 
 # ━━━ Presets ━━━
+# Curated for agentic-coding workflows. No security/RE/pentest presets shipped
+# upstream — add your own in your local SOT if you need them.
 PRESETS = {
-    "no-key":  {"d":"Best no-key core",    "m":["duckduckgo-search","fetch","filesystem","memory","git-mcp","git","sequential_thinking","wikipedia","time","markitdown","context7","playwright"]},
-    "research":{"d":"No-key web/GitHub research", "m":["duckduckgo-search","fetch","wikipedia","markitdown","context7","playwright","git","git-mcp","time"]},
-    "coding":  {"d":"Agentic coding/docs/browser", "m":["filesystem","git-mcp","git","sequential_thinking","context7","playwright","chrome-devtools","serena"]},
-    "business":{"d":"Business ops + local analytics", "m":["duckduckgo-search","fetch","wikipedia","markitdown","filesystem","memory","sqlite","time"]},
-    "infra":   {"d":"Infra/containers/K8s/IaC", "m":["docker","kubectl","terraform","filesystem","git-mcp","semgrep-mcp","trivy-mcp","gitleaks-mcp"]},
-    "re-safe": {"d":"Local RE without docker/sudo", "m":["pyghidra","ReVa","r2pipe-mcp","ghidra-mcp-http","checksec-mcp","angr","gdb-mcp"]},
-    "recon":   {"d":"Reconnaissance",     "m":["nmap-mcp","zoomeye-mcp","dnstwist-mcp","waybackurls-mcp","whatweb-mcp","maigret-mcp","externalattacker-mcp","pd-tools-mcp"]},
-    "web":     {"d":"Web app testing",     "m":["ffuf-mcp","nuclei-mcp","sqlmap-mcp","nikto-mcp","externalattacker-mcp","turnstile-solver"]},
-    "exploit": {"d":"Exploitation",        "m":["searchsploit-mcp","pwntools-mcp","ropgadget-mcp","pentest-host-mcp","metasploit-mcp"]},
-    "re":      {"d":"Reverse engineering", "m":["radare2-mcp","r2pipe-mcp","ghidra-mcp","capa-mcp","binwalk-mcp","yara-mcp","gdb-mcp","angr-mcp","checksec-mcp","pyghidra","ReVa"]},
-    "mobile":  {"d":"Mobile security",     "m":["android-re-mcp","frida-mcp"]},
-    "proxy":   {"d":"HTTP interception",   "m":["caido-mcp","burp-mcp"]},
-    "network": {"d":"Network analysis",    "m":["nmap-mcp","masscan-mcp","wireshark-mcp"]},
-    "osint":   {"d":"OSINT + intel",       "m":["zoomeye-mcp","maigret-mcp","otx-mcp","dnstwist-mcp"]},
-    "fuzz":    {"d":"Fuzzing",             "m":["dharma-mcp","boofuzz-mcp","go-fuzzer-mcp","go-analyzer-mcp"]},
-    "web3":    {"d":"Blockchain",          "m":["medusa-mcp","solazy-mcp"]},
-    "forensic":{"d":"Forensics",           "m":["volatility-mcp","wireshark-mcp"]},
-    "devsec":  {"d":"DevSecOps",           "m":["semgrep-mcp","trivy-mcp","gitleaks-mcp"]},
-    "crack":   {"d":"Password cracking",   "m":["hashcat-mcp","sec-hashcat-hub"]},
+    "no-key":  {"d":"Best no-key core",                  "m":["duckduckgo-search","fetch","filesystem","memory","git-mcp","git","sequential_thinking","wikipedia","time","markitdown","context7","playwright"]},
+    "research":{"d":"No-key web/GitHub/docs research",   "m":["duckduckgo-search","fetch","wikipedia","markitdown","context7","playwright","git","git-mcp","time"]},
+    "coding":  {"d":"Agentic coding/docs/browser",       "m":["filesystem","git-mcp","git","sequential_thinking","context7","playwright","chrome-devtools","serena"]},
+    "business":{"d":"Business ops + local analytics",    "m":["duckduckgo-search","fetch","wikipedia","markitdown","filesystem","memory","sqlite","time"]},
+    "infra":   {"d":"Infra / containers / K8s / IaC",    "m":["docker","kubectl","terraform","filesystem","git-mcp"]},
+    "devsec":  {"d":"Lint / SAST / supply-chain checks", "m":["semgrep-mcp","trivy-mcp","gitleaks-mcp"]},
 }
 
 # ━━━ CLI ━━━

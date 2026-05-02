@@ -40,41 +40,10 @@ fn mkDaemon(a: std.mem.Allocator, start_cmd: []const u8, stop_cmd: []const u8, c
     return .{ .object = o };
 }
 
+// No daemons ship by default. Containers ending in "-mcp" are auto-registered
+// at watch time; bespoke recipes go in ~/.config/mcp-ctl/daemons.json.
 pub fn defaults(a: std.mem.Allocator) !std.json.Value {
-    var root = std.json.ObjectMap.init(a);
-    try root.put("metasploit", try mkDaemon(
-        a,
-        "docker run -d --name msfrpcd --restart unless-stopped -p 55553:55553 metasploitframework/metasploit-framework ./msfrpcd -P password -S -a 0.0.0.0",
-        "docker stop msfrpcd 2>/dev/null; docker rm msfrpcd 2>/dev/null",
-        "docker ps -q -f name=^msfrpcd$",
-        &.{"metasploit-mcp"},
-        "Metasploit RPC",
-    ));
-    try root.put("ghidra", try mkDaemon(
-        a,
-        "docker run -d --name ghidra-server --restart unless-stopped -p 18489:18489 ghidra-mcp:latest",
-        "docker stop ghidra-server 2>/dev/null; docker rm ghidra-server 2>/dev/null",
-        "docker ps -q -f name=^ghidra",
-        &.{ "ghidra-mcp", "ghidra-mcp-lauriewired", "ghidra-mcp-http" },
-        "Ghidra",
-    ));
-    try root.put("bloodhound", try mkDaemon(
-        a,
-        "docker run -d --name bloodhound --restart unless-stopped -p 8080:8080 specterops/bloodhound:latest",
-        "docker stop bloodhound 2>/dev/null; docker rm bloodhound 2>/dev/null",
-        "docker ps -q -f name=^bloodhound$",
-        &.{"bloodhound-mcp"},
-        "BloodHound CE",
-    ));
-    try root.put("mobsf", try mkDaemon(
-        a,
-        "docker run -d --name mobsf --restart unless-stopped -p 8000:8000 opensecurity/mobile-security-framework-mobsf:latest",
-        "docker stop mobsf 2>/dev/null; docker rm mobsf 2>/dev/null",
-        "docker ps -q -f name=^mobsf$",
-        &.{"android-re-mcp"},
-        "MobSF",
-    ));
-    return .{ .object = root };
+    return .{ .object = std.json.ObjectMap.init(a) };
 }
 
 /// Map mcp-name → daemon-name.

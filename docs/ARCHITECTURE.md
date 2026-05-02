@@ -17,9 +17,9 @@ Pretty JSON, 2-space indent. Top-level is a flat map of `mcpName -> server-confi
     "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/user"],
     "disabled": false
   },
-  "metasploit-mcp": {
+  "postgres-mcp": {
     "command": "docker",
-    "args": ["exec", "-i", "msfrpcd", "metasploit-mcp"],
+    "args": ["exec", "-i", "pg-mcp", "postgres-mcp"],
     "disabled": true
   }
 }
@@ -43,19 +43,19 @@ Recipes for backing services that one or more MCPs depend on. Each daemon entry 
 
 ```json
 {
-  "ghidra": {
-    "start": "docker run -d --name ghidra-server --restart unless-stopped -p 18489:18489 ghidra-mcp:latest",
-    "stop":  "docker stop ghidra-server 2>/dev/null; docker rm ghidra-server 2>/dev/null",
-    "check": "docker ps -q -f name=^ghidra",
-    "mcps":  ["ghidra-mcp", "ghidra-mcp-lauriewired", "ghidra-mcp-http"],
-    "desc":  "Ghidra"
+  "postgres": {
+    "start": "docker run -d --name pg-mcp --restart unless-stopped -p 5432:5432 -e POSTGRES_PASSWORD=dev postgres:16",
+    "stop":  "docker stop pg-mcp 2>/dev/null; docker rm pg-mcp 2>/dev/null",
+    "check": "docker ps -q -f name=^pg-mcp$",
+    "mcps":  ["postgres-mcp"],
+    "desc":  "Postgres for MCP"
   }
 }
 ```
 
-`mcp-ctl on ghidra-mcp` walks the reverse-index from MCP name → daemon name, runs `start` if `check` returns nothing. `mcp-ctl off ghidra-mcp` ref-counts: only stops the daemon when *no* enabled MCP from `mcps` remains.
+`mcp-ctl on postgres-mcp` walks the reverse-index from MCP name → daemon name, runs `start` if `check` returns nothing. `mcp-ctl off postgres-mcp` ref-counts: only stops the daemon when *no* enabled MCP from `mcps` remains.
 
-Auto-discovery: any local Docker image whose name ends in `-mcp` is registered as a one-MCP daemon at next `watch` cycle.
+Auto-discovery: any local Docker image whose name ends in `-mcp` is registered as a one-MCP daemon at next `watch` cycle. No daemons ship by default — populate `~/.config/mcp-ctl/daemons.json` with whatever your stack actually needs.
 
 ## Idle reaper
 

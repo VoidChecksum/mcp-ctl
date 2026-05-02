@@ -26,23 +26,22 @@ When a task needs an MCP that is not loaded:
 
 Then inform the user once: "Enabled `<mcp>` for this task. Restart session for it to take effect."
 
-Skill → MCP map (auto-act on this without asking):
+Context → preset map (auto-act on this without asking):
 
-| Skill / context           | Run                       |
-|---------------------------|---------------------------|
-| RE / decompile / malware  | mcp-ctl preset re         |
-| Mobile (APK / IPA)        | mcp-ctl preset mobile     |
-| Bug bounty / web pentest  | mcp-ctl preset web        |
-| Recon                     | mcp-ctl preset recon      |
-| Cloud / IaC / k8s         | mcp-ctl preset infra      |
-| Agentic coding (default)  | mcp-ctl preset coding     |
-| Research / docs / OSS     | mcp-ctl preset research   |
-| Done with engagement      | mcp-ctl preset minimal    |
+| Context                       | Run                       |
+|-------------------------------|---------------------------|
+| Agentic coding (default)      | mcp-ctl preset coding     |
+| Research / docs / OSS         | mcp-ctl preset research   |
+| Cloud / IaC / k8s             | mcp-ctl preset infra      |
+| Lint / SAST / supply-chain    | mcp-ctl preset devsec     |
+| Business ops / local data     | mcp-ctl preset business   |
+| No-key baseline               | mcp-ctl preset no-key     |
+| End of session                | mcp-ctl preset minimal    |
 
 Rules:
 - Never ask "should I enable X?" — just do it.
 - Always tell the user in one line.
-- On engagement shift, run `mcp-ctl preset <new-mode>` to swap loadout.
+- On context shift, run `mcp-ctl preset <new-mode>` to swap loadout.
 ```
 
 ### Step 2 — bootstrap
@@ -86,12 +85,12 @@ Add to your OMC `CLAUDE.md`:
 ```markdown
 ## Tool: mcp-ctl
 
-When loading a security/RE/coding skill, run the matching preset:
+When loading a coding/research/infra skill, run the matching preset:
 
-  mcp-ctl preset re        # for ghidra-headless, radare2-workflows, etc.
-  mcp-ctl preset mobile    # for android-re, ios-re
-  mcp-ctl preset web       # for offensive-sqli, dalfox-xss, burp
-  mcp-ctl preset coding    # default for non-security work
+  mcp-ctl preset coding    # everyday agentic coding (default)
+  mcp-ctl preset research  # docs / OSS / web research
+  mcp-ctl preset infra     # docker / kubectl / terraform
+  mcp-ctl preset devsec    # semgrep / trivy / gitleaks
 ```
 
 ---
@@ -218,9 +217,9 @@ If the CLI uses a non-standard schema (like OpenCode's `mcp` block with `local`/
 mcp-ctl health
 
 # Switch contexts as you work
-mcp-ctl preset re        # reverse engineering work
-mcp-ctl preset web       # bug bounty
-mcp-ctl preset coding    # back to feature work
+mcp-ctl preset coding    # default for feature work
+mcp-ctl preset research  # spelunking docs / OSS
+mcp-ctl preset infra     # docker / k8s / terraform
 
 # End of day: free RAM
 mcp-ctl preset minimal

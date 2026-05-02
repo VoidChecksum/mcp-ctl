@@ -7,7 +7,7 @@ Initial public release.
 ### Added
 - Zig 0.13 production binary (~3 MB single executable, no runtime).
 - Python 3.9+ reference implementation (1:1 behavior parity).
-- 19 built-in presets: `no-key`, `research`, `coding`, `business`, `infra`, `re`, `re-safe`, `recon`, `web`, `exploit`, `mobile`, `proxy`, `network`, `osint`, `fuzz`, `web3`, `forensic`, `devsec`, `crack`.
+- 6 built-in presets curated for agentic-coding workflows: `no-key`, `research`, `coding`, `business`, `infra`, `devsec`.
 - 19 CLI sync targets: Claude Code, Claude Desktop, Claude OMC, OpenClaude, Codex, OpenCode, Cursor, Windsurf, GitHub Copilot CLI, Hermes Agent, Pi-CLI, MCP-Fleet, generic `~/.mcp.json`.
 - Source-of-truth JSON at `~/.config/mcp-ctl/mcps.json`.
 - Auto-backup of every state-mutating command to `~/.recon/mcp-backups/<UTC>/`.

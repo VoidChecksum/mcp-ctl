@@ -25,7 +25,7 @@ If you live across many AI coding CLIs — **Claude Code · Claude Desktop · Op
 - A docker-backed MCP container died and nobody restarted it.
 - Nothing in the room ever lists *which* MCPs are actually live across *which* CLIs.
 
-`mcp-ctl` is the missing daemon for that mess. It maintains a single **source-of-truth** for every MCP server you've ever registered, projects it into every CLI's config file in the format that CLI expects, supervises Docker-backed MCPs (start, restart, idle-reap), and gives you one CLI to flip presets like `recon`, `re`, `infra`, `coding`.
+`mcp-ctl` is the missing daemon for that mess. It maintains a single **source-of-truth** for every MCP server you've ever registered, projects it into every CLI's config file in the format that CLI expects, supervises Docker-backed MCPs (start, restart, idle-reap), and gives you one CLI to flip presets like `coding`, `research`, `infra`.
 
 It does not need any API key. It does not phone home. It is one ~3 MB Zig binary (with an optional Python reference implementation).
 
@@ -90,7 +90,7 @@ mcp-ctl on  <name>...       Enable + start daemon + sync to every CLI
 mcp-ctl off <name>...       Disable + stop daemon + sync
 mcp-ctl toggle <name>       Flip a single MCP
 
-mcp-ctl preset <group>      Activate an engagement preset (recon, re, coding, infra, ...)
+mcp-ctl preset <group>      Activate a preset (coding, research, infra, ...)
 mcp-ctl preset full         Turn everything on
 mcp-ctl preset minimal      Turn off everything except tier-0 always-on
 
@@ -125,7 +125,7 @@ Every command that mutates state takes a backup first into `~/.recon/mcp-backups
 
 ## Built-in presets
 
-Out of the box `mcp-ctl` ships **19 presets** covering everything from "no-key research" to "Active Directory red-team":
+Out of the box `mcp-ctl` ships **6 presets** focused on agentic-coding workflows:
 
 | Preset | What it activates |
 |---|---|
@@ -133,25 +133,14 @@ Out of the box `mcp-ctl` ships **19 presets** covering everything from "no-key r
 | `research` | DuckDuckGo · fetch · wikipedia · markitdown · context7 · playwright · git · time |
 | `coding` | filesystem · git · sequential-thinking · context7 · playwright · chrome-devtools · serena |
 | `business` | DuckDuckGo · fetch · wikipedia · markitdown · filesystem · memory · sqlite · time |
-| `infra` | docker · kubectl · terraform · filesystem · git · semgrep · trivy · gitleaks |
-| `recon` | nmap · zoomeye · dnstwist · waybackurls · whatweb · maigret · externalattacker · pd-tools |
-| `web` | ffuf · nuclei · sqlmap · nikto · turnstile-solver |
-| `exploit` | searchsploit · pwntools · ropgadget · pentest-host · metasploit |
-| `re` | radare2 · r2pipe · ghidra · capa · binwalk · yara · gdb · angr · checksec · pyghidra · ReVa |
-| `re-safe` | RE without docker/sudo: pyghidra · ReVa · r2pipe · ghidra-http · checksec · angr · gdb |
-| `mobile` | android-re · frida |
-| `proxy` | caido · burp |
-| `network` | nmap · masscan · wireshark |
-| `osint` | zoomeye · maigret · otx · dnstwist |
-| `fuzz` | dharma · boofuzz · go-fuzzer · go-analyzer |
-| `web3` | medusa · solazy |
-| `forensic` | volatility · wireshark |
-| `devsec` | semgrep · trivy · gitleaks |
-| `crack` | hashcat · sec-hashcat-hub |
+| `infra` | docker · kubectl · terraform · filesystem · git |
+| `devsec` | semgrep · trivy · gitleaks (lint / SAST / supply-chain) |
 
 `mcp-ctl preset coding` is the right starting point for an agentic-coding workstation.
 
 > Preset members are *names*, not implementations. `mcp-ctl` doesn't ship the MCPs themselves — it expects them to already be on `PATH` (`uvx`, `npx`, `docker`, etc.). If a preset member isn't installed yet, `mcp-ctl on` enables the SOT entry and the CLI will fail-fast with a helpful "command not found" — install the MCP and re-run.
+>
+> Custom presets are a one-line addition to `zig/src/presets.zig` and `src/mcp_ctl/cli.py`. PRs welcome.
 
 ---
 
@@ -178,7 +167,7 @@ Out of the box `mcp-ctl` ships **19 presets** covering everything from "no-key r
 
 **Discovery:** `mcp-ctl import` walks every known CLI config file and pulls in MCPs you've registered elsewhere. `mcp-ctl watch` scans `~`, `/opt`, `/tmp`, `~/projects`, etc. for any rogue `.mcp.json` and registers what it finds (disabled by default — never auto-enables).
 
-**Docker supervision:** Heavy MCPs (Metasploit, Ghidra, BloodHound, MobSF, …) are tracked as **daemons** in `~/.config/mcp-ctl/daemons.json`. `mcp-ctl on metasploit-mcp` ensures the underlying container is running; `mcp-ctl off` ref-counts and stops it only when no enabled MCP still depends on it.
+**Docker supervision:** Heavy MCPs (anything backed by a long-running container) are tracked as **daemons** in `~/.config/mcp-ctl/daemons.json`. `mcp-ctl on <mcp>` ensures the underlying container is running; `mcp-ctl off` ref-counts and stops it only when no enabled MCP still depends on it. Add daemons by hand or let `mcp-ctl watch` auto-register any local image whose name ends in `-mcp`.
 
 **Auto-heal:** `mcp-ctl health` (or the `daemon` loop) detects crashed containers and restarts them. Toggleable via `mcp-ctl config heal off`.
 
@@ -197,11 +186,12 @@ mcp-ctl/
 │   ├── src/
 │   │   ├── main.zig        ← arg dispatch
 │   │   ├── config.zig      ← paths, SYNC_TARGETS table
+│   │   ├── app_config.zig  ← ~/.config/mcp-ctl/config.json
 │   │   ├── json_io.zig     ← std.json read/write w/ 2-space indent
 │   │   ├── sot.zig         ← source-of-truth ops
 │   │   ├── sync.zig        ← project SOT → all CLI configs
 │   │   ├── opencode.zig    ← OpenCode dialect (`mcp` + local/remote)
-│   │   ├── presets.zig     ← 19 built-in presets
+│   │   ├── presets.zig     ← built-in presets
 │   │   ├── docker.zig      ← docker exec wrapper
 │   │   ├── daemons.zig     ← daemon registry + supervision
 │   │   ├── health.zig      ← crash detection + auto-heal
@@ -209,7 +199,7 @@ mcp-ctl/
 │   │   ├── idle.zig        ← idle-reap loop
 │   │   └── backup.zig      ← snapshot/restore
 │   └── README.md
-├── src/mcp_ctl/cli.py      ← Python reference impl (1:1 behavior, useful for hacking)
+├── src/mcp_ctl/cli.py      ← Python reference impl (1:1 behavior, easy to fork)
 ├── docs/
 │   ├── AGENTS.md           ← agentic setup guide (claude/codex/copilot/etc)
 │   ├── PRESETS.md          ← preset deep-dive
@@ -260,9 +250,9 @@ When a task needs an MCP that isn't loaded, run silently:
 Then tell the user (one line): "Enabled `<mcp>`. Restart for it to take effect."
 For broad context shifts, prefer presets:
 
-    mcp-ctl preset re        # reverse engineering
-    mcp-ctl preset recon     # bug bounty / pentest recon
     mcp-ctl preset coding    # everyday agentic coding
+    mcp-ctl preset research  # docs / web research
+    mcp-ctl preset infra     # containers / K8s / IaC
     mcp-ctl preset minimal   # context cleanup at end of engagement
 ```
 
@@ -273,7 +263,6 @@ For broad context shifts, prefer presets:
 - `mcp-ctl` never reads, writes, or transmits any credential. Sync is purely structural — keys, tokens, env vars are passed through verbatim from the SOT to each CLI's config and never inspected.
 - All state lives under `~/.config/mcp-ctl` and `~/.recon/mcp-backups`. Nothing else.
 - The repo is regularly scanned with `gitleaks`. Open an issue if you spot anything.
-- The default Metasploit daemon entry uses the literal string `password` as the RPC password — that's a development placeholder, not a credential. Override `~/.config/mcp-ctl/daemons.json` before exposing the RPC port to anything beyond localhost.
 
 ---
 
