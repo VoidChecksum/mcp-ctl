@@ -1,0 +1,43 @@
+{
+  "_comment": "Sample SOT for the 'coding' preset — drop at ~/.config/mcp-ctl/mcps.json or merge with your existing SOT.",
+  "filesystem": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-filesystem", "/home/$USER"],
+    "disabled": false
+  },
+  "git": {
+    "command": "uvx",
+    "args": ["mcp-server-git", "--repository", "."],
+    "disabled": false
+  },
+  "git-mcp": {
+    "command": "npx",
+    "args": ["-y", "@cyanheads/git-mcp-server"],
+    "disabled": false
+  },
+  "sequential_thinking": {
+    "command": "npx",
+    "args": ["-y", "@modelcontextprotocol/server-sequential-thinking"],
+    "disabled": false
+  },
+  "context7": {
+    "command": "npx",
+    "args": ["-y", "@upstash/context7-mcp"],
+    "disabled": false
+  },
+  "playwright": {
+    "command": "npx",
+    "args": ["-y", "@playwright/mcp"],
+    "disabled": false
+  },
+  "chrome-devtools": {
+    "command": "npx",
+    "args": ["-y", "chrome-devtools-mcp"],
+    "disabled": false
+  },
+  "serena": {
+    "command": "uvx",
+    "args": ["--from", "git+https://github.com/oraios/serena", "serena-mcp-server"],
+    "disabled": false
+  }
+}

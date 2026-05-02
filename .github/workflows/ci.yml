@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  zig-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.13.0
+      - name: zig build
+        working-directory: zig
+        run: zig build -Doptimize=ReleaseFast
+      - name: smoke
+        working-directory: zig
+        run: |
+          ./zig-out/bin/mcp-ctl presets > /tmp/presets.txt
+          test "$(wc -l < /tmp/presets.txt)" -ge 13
+          ./zig-out/bin/mcp-ctl --help || true
+
+  python-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - run: mcp-ctl presets
+
+  parity:
+    needs: [zig-build, python-smoke]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: goto-bus-stop/setup-zig@v2
+        with:
+          version: 0.13.0
+      - run: pip install -e .
+      - working-directory: zig
+        run: zig build -Doptimize=ReleaseFast
+      - name: diff list output (Zig vs Python)
+        run: |
+          python3 -m mcp_ctl presets > /tmp/py.txt
+          zig/zig-out/bin/mcp-ctl presets > /tmp/zig.txt
+          diff /tmp/py.txt /tmp/zig.txt
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

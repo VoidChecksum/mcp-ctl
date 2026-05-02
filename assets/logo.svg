@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-label="mcp-ctl logo">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="50%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#ec4899"/>
+    </linearGradient>
+    <linearGradient id="grid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+  </defs>
+  <rect width="256" height="256" rx="48" fill="url(#grid)"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 64 H256 M0 128 H256 M0 192 H256 M64 0 V256 M128 0 V256 M192 0 V256"/>
+  </g>
+  <!-- center hub -->
+  <circle cx="128" cy="128" r="22" fill="url(#g)" stroke="#e2e8f0" stroke-width="2"/>
+  <!-- spoke nodes -->
+  <g fill="#06b6d4">
+    <circle cx="128" cy="48"  r="10"/>
+    <circle cx="208" cy="128" r="10"/>
+    <circle cx="128" cy="208" r="10"/>
+    <circle cx="48"  cy="128" r="10"/>
+  </g>
+  <g fill="#8b5cf6">
+    <circle cx="184" cy="72"  r="8"/>
+    <circle cx="184" cy="184" r="8"/>
+    <circle cx="72"  cy="184" r="8"/>
+    <circle cx="72"  cy="72"  r="8"/>
+  </g>
+  <!-- spokes -->
+  <g stroke="url(#g)" stroke-width="3" stroke-linecap="round" fill="none">
+    <line x1="128" y1="106" x2="128" y2="58"/>
+    <line x1="150" y1="128" x2="198" y2="128"/>
+    <line x1="128" y1="150" x2="128" y2="198"/>
+    <line x1="106" y1="128" x2="58"  y2="128"/>
+    <line x1="143" y1="113" x2="178" y2="78"/>
+    <line x1="143" y1="143" x2="178" y2="178"/>
+    <line x1="113" y1="143" x2="78"  y2="178"/>
+    <line x1="113" y1="113" x2="78"  y2="78"/>
+  </g>
+  <!-- center mark -->
+  <text x="128" y="135" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="20" font-weight="800" fill="#0f172a">⚡</text>
+</svg>

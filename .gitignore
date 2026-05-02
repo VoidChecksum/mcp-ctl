@@ -1,0 +1,52 @@
+# Build artifacts
+zig-cache/
+zig-out/
+.zig-cache/
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Local backups + state (never commit)
+.recon/
+**/mcp-backups/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Secrets — extra-safe denylist
+*.key
+*.pem
+*.env
+*.env.local
+.envrc
+secrets.json
+credentials.json
+auth.json
+.credentials*
+
+# User config dumps (never commit even if accidentally placed in repo)
+.claude.json
+.codex/
+.cursor/
+.openclaude/
+.opencode/
+.hermes/
+.config/
+
+# Test scratch
+tmp/
+.tmp/
+
+# Claude Code / OMC session caches (ALWAYS ignore)
+.omc/
+**/.omc/
+hud-stdin-cache.json
+**/hud-stdin-cache.json
+.session-state.json
